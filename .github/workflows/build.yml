@@ -1,0 +1,23 @@
+name: Build debug APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: mine }
+      - uses: actions/checkout@v4
+        with: { repository: prototux/AARE, ref: 9a82bb056faf87413f98d423982bdc592669ccd6, path: aare }
+      - name: Apply patch
+        run: git -C aare apply ../mine/glass.patch
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew --no-daemon :app:assembleDebug --stacktrace
+        working-directory: aare
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glass-aare-debug
+          path: aare/app/build/outputs/apk/debug/app-debug.apk
